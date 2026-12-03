@@ -1,7 +1,8 @@
 """Freelance Quote Agent: reads a client message, extracts the ask, matches it to the
 rate card with a confidence score, and decides: quote / ask / hold.
 Synthetic clients only. Stdlib only."""
-import json, re, sys
+import json, os, re, sys
+from pdf_io import write_pdf, read_pdf
 from embedder import get_embedder
 
 CARD = json.load(open("data/rate_card.json", encoding="utf-8"))
@@ -9,9 +10,16 @@ RULES, ITEMS = CARD["rules"], CARD["items"]
 BY_SKU = {i["sku"]: i for i in ITEMS}
 
 def extract(case):
-    """Normalise 3 input formats (email, whatsapp, form) in 3 languages to plain text."""
-    t = case["text"]
-    if case["format"] == "form":
+    """Normalise 5 input formats (email, whatsapp, form, voice-note transcript, PDF brief) in English, Hindi and Hinglish to plain text."""
+    t = case.get("text", "")
+    if case["format"] == "voice":
+        v = json.load(open(case["file"], encoding="utf-8"))
+        text, extra = v["transcript"], {}
+    elif case["format"] == "pdf":
+        text = read_pdf(case["file"])
+        m = re.search(r"discount_asked_pct:\s*(\d+)", text)
+        extra = {"discount_asked_pct": int(m.group(1)) if m else 0}
+    elif case["format"] == "form":
         d = json.loads(t)
         text = " ".join(str(v) for v in d.values())
         extra = {"discount_asked_pct": d.get("discount_asked_pct", 0)}
@@ -74,6 +82,8 @@ def decide(case, emb):
     return out
 
 def main():
+    if not os.path.exists("data/briefs/c5.pdf"):
+        write_pdf("data/briefs/c5.pdf", ["Client brief - Urban Chai (synthetic)", "Request: landing page and website copywriting", "discount_asked_pct: 25", "Please confirm price and timeline."])
     emb = get_embedder()
     cases = json.load(open("data/cases.json", encoding="utf-8"))
     res = {"embedder": emb.name, "results": [decide(c, emb) for c in cases]}
