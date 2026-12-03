@@ -1,0 +1,18 @@
+{
+  "currency": "INR",
+  "items": [
+    {"sku": "LOGO", "name": "logo design", "keywords": ["logo", "लोगो", "brand mark"], "price": 8000},
+    {"sku": "LOGO-REV", "name": "logo extra revision round", "keywords": ["logo revision", "revision", "changes to logo", "बदलाव"], "price": 1500},
+    {"sku": "WEB-LAND", "name": "landing page", "keywords": ["landing page", "one page website", "single page site"], "price": 15000},
+    {"sku": "WEB-PAGE", "name": "extra website page", "keywords": ["extra page", "additional page", "new page", "about page"], "price": 3000},
+    {"sku": "SOCIAL-10", "name": "10 social media posts", "keywords": ["instagram posts", "social posts", "social media post", "posts"], "price": 5000},
+    {"sku": "VIDEO-EDIT", "name": "short video edit", "keywords": ["reel", "video edit", "short video", "वीडियो"], "price": 4000},
+    {"sku": "COPY", "name": "website copywriting", "keywords": ["copy", "content writing", "website text", "कॉपी"], "price": 2500}
+  ],
+  "rules": {
+    "max_discount_pct": 10,
+    "scope_creep_requires_approval": true,
+    "min_match_confidence": 0.6,
+    "auto_quote_limit": 20000
+  }
+}
