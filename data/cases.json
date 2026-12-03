@@ -1,0 +1,17 @@
+[
+ {"id": "C1", "client": "Acme Bakery (synthetic)", "format": "email", "language": "en",
+  "signed_scope": ["LOGO"],
+  "text": "Subject: Logo for our shop\nHi, we need a logo for our bakery. Please send a price."},
+ {"id": "C2", "client": "Nova Fitness (synthetic)", "format": "whatsapp", "language": "hinglish",
+  "signed_scope": ["WEB-LAND"],
+  "text": "[10:42] Rohit: bhai landing page ka kaam chalu karo\n[10:43] Rohit: aur ek about page bhi add kar dena, same price me ho jayega na?"},
+ {"id": "C3", "client": "Zen Studio (synthetic)", "format": "form", "language": "en",
+  "signed_scope": ["SOCIAL-10"],
+  "text": "{\"request\": \"something for the launch, the usual you know\", \"budget\": \"flexible\"}"},
+ {"id": "C4", "client": "Kavya Books (synthetic)", "format": "email", "language": "hi",
+  "signed_scope": ["LOGO"],
+  "text": "Subject: लोगो में बदलाव\nनमस्ते, लोगो में थोड़ा बदलाव चाहिए, रंग बदलना है।"},
+ {"id": "C5", "client": "Urban Chai (synthetic)", "format": "form", "language": "en",
+  "signed_scope": ["WEB-LAND"],
+  "text": "{\"request\": \"landing page and website copywriting\", \"discount_asked_pct\": 25}"}
+]
