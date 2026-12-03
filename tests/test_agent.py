@@ -6,6 +6,10 @@ from agent import decide
 from embedder import LocalEmbedder
 
 def run():
+    from pdf_io import write_pdf
+    if not os.path.exists("data/briefs/c5.pdf"):
+        os.makedirs("data/briefs", exist_ok=True)
+        write_pdf("data/briefs/c5.pdf", ["Client brief - Urban Chai (synthetic)", "Request: landing page and website copywriting", "discount_asked_pct: 25", "Please confirm price and timeline."])
     cases = json.load(open("data/cases.json", encoding="utf-8"))
     return {c["id"]: decide(c, LocalEmbedder()) for c in cases}
 
