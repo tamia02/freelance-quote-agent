@@ -27,4 +27,4 @@ python3 tests/test_agent.py
 ```
 
 ## Licence
-MIT. Superlinked has permission to republish this project as an example.
+MIT. Republishing by Superlinked as an example: pending the author's confirmation.
