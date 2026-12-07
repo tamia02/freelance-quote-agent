@@ -42,12 +42,9 @@ def guard(msg):
     bad = re.search(r"\b(guarantee|free of cost|confirmed booking|invoice paid)\b", msg.lower())
     return {"ok": not bad, "reason": "blocked phrase" if bad else ""}
 
-def decide(case, emb):
-    text, extra = extract(case)
-    cands = match(text, emb)
-    out = {"case": case["id"], "client": case["client"], "format": case["format"],
-           "language": case["language"], "extracted_text": text,
-           "candidates": [{"sku": k, "confidence": s} for s, k in cands]}
+def apply_rules(case, text, extra, cands):
+    """Rules step: turn matched candidates plus rules into quote / ask / hold."""
+    out = {}
     top_conf, top = cands[0] if cands else (0, None)
     # RULE 1 (hold): scope creep, asking for work outside the signed scope at no extra cost
     out_of_scope = [k for s, k in cands if s >= RULES["min_match_confidence"] and k not in case["signed_scope"]]
@@ -74,6 +71,16 @@ def decide(case, emb):
                    draft_reply=f"Thanks. For {', '.join(BY_SKU[k]['name'] for k in hits)} the quote is {CARD['currency']} {total}.")
         if needs:
             out["reason"] += f"; total above auto-quote limit {RULES['auto_quote_limit']}"
+    return out
+
+def decide(case, emb):
+    """One-shot pipeline (kept for the tests). agentic.py runs the same steps as an agent loop."""
+    text, extra = extract(case)
+    cands = match(text, emb)
+    out = {"case": case["id"], "client": case["client"], "format": case["format"],
+           "language": case["language"], "extracted_text": text,
+           "candidates": [{"sku": k, "confidence": s} for s, k in cands]}
+    out.update(apply_rules(case, text, extra, cands))
     g = guard(out["draft_reply"])
     out["guard"] = g
     if not g["ok"]:
@@ -82,14 +89,15 @@ def decide(case, emb):
     return out
 
 def main():
+    from agentic import run_case
     if not os.path.exists("data/briefs/c5.pdf"):
         write_pdf("data/briefs/c5.pdf", ["Client brief - Urban Chai (synthetic)", "Request: landing page and website copywriting", "discount_asked_pct: 25", "Please confirm price and timeline."])
     emb = get_embedder()
     cases = json.load(open("data/cases.json", encoding="utf-8"))
-    res = {"embedder": emb.name, "results": [decide(c, emb) for c in cases]}
+    res = {"embedder": emb.name, "results": [run_case(c, emb) for c in cases]}
     json.dump(res, open("output.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     for r in res["results"]:
-        print(r["case"], r["action"].upper(), r.get("matched", ""), r.get("total", ""), "|", r["reason"])
+        print(r["case"], r["action"].upper(), r.get("matched", ""), r.get("total", ""), "|", r["reason"], "|", len(r["trace"]), "steps")
 
 if __name__ == "__main__":
     main()
