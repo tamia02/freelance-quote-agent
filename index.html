@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freelance Quote Agent demo</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#10151f;color:#e6e9ef}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:#9aa3b5;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button{background:#1c2433;color:#e6e9ef;border:1px solid #2d3850;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button.on{background:#4f8cff;border-color:#4f8cff;color:#fff}
+.card{background:#171e2c;border:1px solid #2d3850;border-radius:12px;padding:16px;margin:12px 0}
+.lbl{color:#8db6ff;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.msg{white-space:pre-wrap;font-size:18px}
+.step{border-left:3px solid #4f8cff;padding:6px 12px;margin:10px 0;background:#131a27}
+.step b{color:#8db6ff}.plan{color:#9aa3b5;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600}
+.quote{background:#1f6f43}.hold{background:#9a5b12}.ask{background:#3b5bb5}
+.note{color:#9aa3b5;font-size:14px}
+a{color:#8db6ff}
+</style></head><body><main>
+<h1>Freelance Quote Agent</h1>
+<div class="sub">Infer-a-thon (Superlinked x Geek Room), Track 1. Team Vaslix (solo). Synthetic clients only.</div>
+<div class="note">This page replays a recorded run of the agent on 5 sample cases (matching used Superlinked SIE embeddings: <span id="emb"></span>). It does not call any API, and no key is in the page. Nothing is ever sent to a client. Code and tests: <a href="https://github.com/tamia02/freelance-quote-agent">github.com/tamia02/freelance-quote-agent</a>.</div>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+<script id="data" type="application/json">{"embedder": "sie:Snowflake/snowflake-arctic-embed-l-v2.0", "results": [{"case": "C1", "client": "Acme Bakery (synthetic)", "format": "email", "language": "en", "extracted_text": "Logo for our shop\nHi, we need a logo for our bakery. Please send a price.", "candidates": [{"sku": "LOGO", "confidence": 0.76}, {"sku": "LOGO-REV", "confidence": 0.26}, {"sku": "COPY", "confidence": 0.08}], "action": "quote", "matched": ["LOGO"], "total": 8000, "currency": "INR", "reason": "confident match", "needs_human_approval": false, "draft_reply": "Thanks. For logo design the quote is INR 8000.", "guard": {"ok": true, "reason": ""}, "sent": false, "trace": [{"step": 1, "plan": "I need the plain text of the request first.", "tool": "read_request", "observation": "read email input (en), 73 chars, asks_free=False"}, {"step": 2, "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).", "tool": "match", "observation": "top matches: LOGO 0.76, LOGO-REV 0.26, COPY 0.08"}, {"step": 3, "plan": "Apply the rules: scope creep, discount limit, confidence, quote size.", "tool": "apply_rules", "observation": "rules say QUOTE: confident match"}, {"step": 4, "plan": "Check the draft reply for promises or money commitments before anything leaves.", "tool": "guard", "observation": "guard ok"}, {"step": 5, "plan": "Nothing should be forgotten, so schedule a reminder.", "tool": "followup", "observation": "queued a reminder in 48h: client has not replied to the quote"}], "followups": [{"case": "C1", "due_in_hours": 48, "reminder_for": "freelancer", "text": "Check C1: client has not replied to the quote."}]}, {"case": "C2", "client": "Nova Fitness (synthetic)", "format": "whatsapp", "language": "hinglish", "extracted_text": "bhai landing page ka kaam chalu karo aur ek about page bhi add kar dena, same price me ho jayega na?", "candidates": [{"sku": "WEB-LAND", "confidence": 0.91}, {"sku": "WEB-PAGE", "confidence": 0.76}, {"sku": "COPY", "confidence": 0.02}], "action": "hold", "reason": "scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge", "needs_human_approval": true, "draft_reply": "Happy to add that. It sits outside the agreed scope, so I will send a short add-on quote for your OK first.", "guard": {"ok": true, "reason": ""}, "sent": false, "trace": [{"step": 1, "plan": "I need the plain text of the request first.", "tool": "read_request", "observation": "read whatsapp input (hinglish), 100 chars, asks_free=True"}, {"step": 2, "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).", "tool": "match", "observation": "top matches: WEB-LAND 0.91, WEB-PAGE 0.76, COPY 0.02"}, {"step": 3, "plan": "Apply the rules: scope creep, discount limit, confidence, quote size.", "tool": "apply_rules", "observation": "rules say HOLD: scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge"}, {"step": 4, "plan": "Check the draft reply for promises or money commitments before anything leaves.", "tool": "guard", "observation": "guard ok"}, {"step": 5, "plan": "A human must decide this one, so queue it for approval.", "tool": "hold", "observation": "put the draft in the freelancer approval queue, not sent"}, {"step": 6, "plan": "Nothing should be forgotten, so schedule a reminder.", "tool": "followup", "observation": "queued a reminder in 4h: freelancer has not decided on the held item"}], "followups": [{"case": "C2", "due_in_hours": 4, "reminder_for": "freelancer", "text": "Check C2: freelancer has not decided on the held item."}], "approval_queue": {"for": "freelancer", "item": "C2", "draft": "Happy to add that. It sits outside the agreed scope, so I will send a short add-on quote for your OK first."}}, {"case": "C3", "client": "Zen Studio (synthetic)", "format": "form", "language": "en", "extracted_text": "something for the launch, the usual you know flexible", "candidates": [{"sku": "WEB-LAND", "confidence": 0.1}, {"sku": "LOGO-REV", "confidence": 0.09}, {"sku": "LOGO", "confidence": 0.05}], "action": "ask", "reason": "low confidence (0.1)", "needs_human_approval": false, "draft_reply": "Could you share a little more detail on what you need (deliverable, count, deadline)?", "guard": {"ok": true, "reason": ""}, "sent": false, "trace": [{"step": 1, "plan": "I need the plain text of the request first.", "tool": "read_request", "observation": "read form input (en), 53 chars, asks_free=False"}, {"step": 2, "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).", "tool": "match", "observation": "top matches: WEB-LAND 0.1, LOGO-REV 0.09, LOGO 0.05"}, {"step": 3, "plan": "Top confidence 0.1 is below 0.6. Before asking the client, try matching sentence by sentence.", "tool": "retry_match", "observation": "sentence-level match did not improve confidence, keep the first result"}, {"step": 4, "plan": "Apply the rules: scope creep, discount limit, confidence, quote size.", "tool": "apply_rules", "observation": "rules say ASK: low confidence (0.1)"}, {"step": 5, "plan": "Check the draft reply for promises or money commitments before anything leaves.", "tool": "guard", "observation": "guard ok"}, {"step": 6, "plan": "Nothing should be forgotten, so schedule a reminder.", "tool": "followup", "observation": "queued a reminder in 24h: client has not answered the question"}], "followups": [{"case": "C3", "due_in_hours": 24, "reminder_for": "freelancer", "text": "Check C3: client has not answered the question."}]}, {"case": "C4", "client": "Kavya Books (synthetic)", "format": "voice", "language": "hi", "extracted_text": "नमस्ते, लोगो में थोड़ा बदलाव चाहिए, रंग बदलना है।", "candidates": [{"sku": "LOGO-REV", "confidence": 0.64}, {"sku": "LOGO", "confidence": 0.5}, {"sku": "VIDEO-EDIT", "confidence": 0.04}], "action": "quote", "matched": ["LOGO-REV"], "total": 1500, "currency": "INR", "reason": "confident match", "needs_human_approval": false, "draft_reply": "Thanks. For logo extra revision round the quote is INR 1500.", "guard": {"ok": true, "reason": ""}, "sent": false, "trace": [{"step": 1, "plan": "I need the plain text of the request first.", "tool": "read_request", "observation": "read voice input (hi), 49 chars, asks_free=False"}, {"step": 2, "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).", "tool": "match", "observation": "top matches: LOGO-REV 0.64, LOGO 0.5, VIDEO-EDIT 0.04"}, {"step": 3, "plan": "Apply the rules: scope creep, discount limit, confidence, quote size.", "tool": "apply_rules", "observation": "rules say QUOTE: confident match"}, {"step": 4, "plan": "Check the draft reply for promises or money commitments before anything leaves.", "tool": "guard", "observation": "guard ok"}, {"step": 5, "plan": "Nothing should be forgotten, so schedule a reminder.", "tool": "followup", "observation": "queued a reminder in 48h: client has not replied to the quote"}], "followups": [{"case": "C4", "due_in_hours": 48, "reminder_for": "freelancer", "text": "Check C4: client has not replied to the quote."}]}, {"case": "C5", "client": "Urban Chai (synthetic)", "format": "pdf", "language": "en", "extracted_text": "Client brief - Urban Chai (synthetic)\nRequest: landing page and website copywriting\ndiscount_asked_pct: 25\nPlease confirm price and timeline.\n\n\f", "candidates": [{"sku": "WEB-LAND", "confidence": 0.61}, {"sku": "COPY", "confidence": 0.58}, {"sku": "WEB-PAGE", "confidence": 0.15}], "action": "hold", "reason": "discount 25% exceeds 10% limit", "needs_human_approval": true, "draft_reply": "Thanks for the request. I will check what discount I can offer and come back to you.", "guard": {"ok": true, "reason": ""}, "sent": false, "trace": [{"step": 1, "plan": "I need the plain text of the request first.", "tool": "read_request", "observation": "read pdf input (en), 144 chars, asks_free=False"}, {"step": 2, "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).", "tool": "match", "observation": "top matches: WEB-LAND 0.61, COPY 0.58, WEB-PAGE 0.15"}, {"step": 3, "plan": "Apply the rules: scope creep, discount limit, confidence, quote size.", "tool": "apply_rules", "observation": "rules say HOLD: discount 25% exceeds 10% limit"}, {"step": 4, "plan": "Check the draft reply for promises or money commitments before anything leaves.", "tool": "guard", "observation": "guard ok"}, {"step": 5, "plan": "A human must decide this one, so queue it for approval.", "tool": "hold", "observation": "put the draft in the freelancer approval queue, not sent"}, {"step": 6, "plan": "Nothing should be forgotten, so schedule a reminder.", "tool": "followup", "observation": "queued a reminder in 4h: freelancer has not decided on the held item"}], "followups": [{"case": "C5", "due_in_hours": 4, "reminder_for": "freelancer", "text": "Check C5: freelancer has not decided on the held item."}], "approval_queue": {"for": "freelancer", "item": "C5", "draft": "Thanks for the request. I will check what discount I can offer and come back to you."}}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+document.getElementById('emb').textContent=D.embedder;
+const tabs=document.getElementById('tabs'),view=document.getElementById('view');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let timer=null;
+function show(i){
+  clearTimeout(timer);
+  [...tabs.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  const r=D.results[i];
+  view.innerHTML='<div class="card"><div class="lbl">Client request: '+esc(r.client)+' ('+esc(r.format)+', '+esc(r.language)+')</div><div class="msg">'+esc(r.extracted_text)+'</div></div>'
+   +'<div class="card"><div class="lbl">Agent steps (plan, tool, observation)</div><div id="steps"></div><button id="replay">Replay</button></div>'
+   +'<div class="card" id="result" style="display:none"></div>';
+  document.getElementById('replay').onclick=()=>run(r);
+  run(r);
+}
+function run(r){
+  clearTimeout(timer);
+  const st=document.getElementById('steps'),res=document.getElementById('result');
+  st.innerHTML='';res.style.display='none';
+  let n=0;
+  (function next(){
+    if(n<r.trace.length){
+      const t=r.trace[n++];
+      st.insertAdjacentHTML('beforeend','<div class="step"><div class="plan">'+t.step+'. '+esc(t.plan)+'</div><b>'+esc(t.tool)+'</b>: '+esc(t.observation)+'</div>');
+      timer=setTimeout(next,600);
+    } else {
+      const f=r.followups&&r.followups[0];
+      res.innerHTML='<div class="lbl">Result</div><p><span class="pill '+r.action+'">'+r.action.toUpperCase()+'</span> '
+       +(r.total?'INR '+r.total+' ':'')+'<span class="note">'+esc(r.reason)+'</span></p>'
+       +'<div class="lbl">Draft reply (not sent)</div><p>'+esc(r.draft_reply)+'</p>'
+       +(r.needs_human_approval?'<p class="note">Needs the freelancer\'s approval before anything goes out.</p>':'')
+       +(f?'<div class="lbl">Reminder queued</div><p>'+esc(f.text)+' <span class="note">(in '+f.due_in_hours+'h)</span></p>':'');
+      res.style.display='block';
+    }
+  })();
+}
+D.results.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.case+' '+r.format;b.onclick=()=>show(i);tabs.appendChild(b)});
+show(0);
+</script></main></body></html>
