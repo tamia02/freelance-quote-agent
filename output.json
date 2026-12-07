@@ -1,0 +1,165 @@
+{
+  "embedder": "sie:Snowflake/snowflake-arctic-embed-l-v2.0",
+  "results": [
+    {
+      "case": "C1",
+      "client": "Acme Bakery (synthetic)",
+      "format": "email",
+      "language": "en",
+      "extracted_text": "Logo for our shop\nHi, we need a logo for our bakery. Please send a price.",
+      "candidates": [
+        {
+          "sku": "LOGO",
+          "confidence": 0.76
+        },
+        {
+          "sku": "LOGO-REV",
+          "confidence": 0.26
+        },
+        {
+          "sku": "COPY",
+          "confidence": 0.08
+        }
+      ],
+      "action": "quote",
+      "matched": [
+        "LOGO"
+      ],
+      "total": 8000,
+      "currency": "INR",
+      "reason": "confident match",
+      "needs_human_approval": false,
+      "draft_reply": "Thanks. For logo design the quote is INR 8000.",
+      "guard": {
+        "ok": true,
+        "reason": ""
+      },
+      "sent": false
+    },
+    {
+      "case": "C2",
+      "client": "Nova Fitness (synthetic)",
+      "format": "whatsapp",
+      "language": "hinglish",
+      "extracted_text": "bhai landing page ka kaam chalu karo aur ek about page bhi add kar dena, same price me ho jayega na?",
+      "candidates": [
+        {
+          "sku": "WEB-LAND",
+          "confidence": 0.91
+        },
+        {
+          "sku": "WEB-PAGE",
+          "confidence": 0.76
+        },
+        {
+          "sku": "COPY",
+          "confidence": 0.02
+        }
+      ],
+      "action": "hold",
+      "reason": "scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge",
+      "needs_human_approval": true,
+      "draft_reply": "Happy to add that. It sits outside the agreed scope, so I will send a short add-on quote for your OK first.",
+      "guard": {
+        "ok": true,
+        "reason": ""
+      },
+      "sent": false
+    },
+    {
+      "case": "C3",
+      "client": "Zen Studio (synthetic)",
+      "format": "form",
+      "language": "en",
+      "extracted_text": "something for the launch, the usual you know flexible",
+      "candidates": [
+        {
+          "sku": "WEB-LAND",
+          "confidence": 0.1
+        },
+        {
+          "sku": "LOGO-REV",
+          "confidence": 0.09
+        },
+        {
+          "sku": "LOGO",
+          "confidence": 0.05
+        }
+      ],
+      "action": "ask",
+      "reason": "low confidence (0.1)",
+      "needs_human_approval": false,
+      "draft_reply": "Could you share a little more detail on what you need (deliverable, count, deadline)?",
+      "guard": {
+        "ok": true,
+        "reason": ""
+      },
+      "sent": false
+    },
+    {
+      "case": "C4",
+      "client": "Kavya Books (synthetic)",
+      "format": "voice",
+      "language": "hi",
+      "extracted_text": "नमस्ते, लोगो में थोड़ा बदलाव चाहिए, रंग बदलना है।",
+      "candidates": [
+        {
+          "sku": "LOGO-REV",
+          "confidence": 0.64
+        },
+        {
+          "sku": "LOGO",
+          "confidence": 0.5
+        },
+        {
+          "sku": "VIDEO-EDIT",
+          "confidence": 0.04
+        }
+      ],
+      "action": "quote",
+      "matched": [
+        "LOGO-REV"
+      ],
+      "total": 1500,
+      "currency": "INR",
+      "reason": "confident match",
+      "needs_human_approval": false,
+      "draft_reply": "Thanks. For logo extra revision round the quote is INR 1500.",
+      "guard": {
+        "ok": true,
+        "reason": ""
+      },
+      "sent": false
+    },
+    {
+      "case": "C5",
+      "client": "Urban Chai (synthetic)",
+      "format": "pdf",
+      "language": "en",
+      "extracted_text": "Client brief - Urban Chai (synthetic)\nRequest: landing page and website copywriting\ndiscount_asked_pct: 25\nPlease confirm price and timeline.\n\n\f",
+      "candidates": [
+        {
+          "sku": "WEB-LAND",
+          "confidence": 0.61
+        },
+        {
+          "sku": "COPY",
+          "confidence": 0.58
+        },
+        {
+          "sku": "WEB-PAGE",
+          "confidence": 0.15
+        }
+      ],
+      "action": "hold",
+      "reason": "discount 25% exceeds 10% limit",
+      "needs_human_approval": true,
+      "draft_reply": "Thanks for the request. I will check what discount I can offer and come back to you.",
+      "guard": {
+        "ok": true,
+        "reason": ""
+      },
+      "sent": false
+    }
+  ]
+}
