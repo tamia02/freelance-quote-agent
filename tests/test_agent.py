@@ -34,5 +34,16 @@ def test_sie_if_key():
     assert r["C1"]["action"] == "quote" and r["C2"]["action"] == "hold" and r["C3"]["action"] == "ask"
     assert r["C4"]["action"] == "quote" and r["C5"]["action"] == "hold"
 
+def test_agent_loop_trace():
+    from agentic import run_case
+    cases = json.load(open("data/cases.json", encoding="utf-8"))
+    for c in cases:
+        r = run_case(c, LocalEmbedder())
+        tools = [s["tool"] for s in r["trace"]]
+        assert tools[0] == "read_request" and "apply_rules" in tools and tools[-1] == "followup"
+        assert r["sent"] is False and r["followups"]
+        if r["action"] == "hold":
+            assert "hold" in tools and r["approval_queue"]
+
 if __name__ == "__main__":
-    test_actions(); test_nothing_sent_and_guarded(); test_sie_if_key(); print("ok")
+    test_actions(); test_nothing_sent_and_guarded(); test_sie_if_key(); test_agent_loop_trace(); print("ok")
