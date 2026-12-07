@@ -3,6 +3,9 @@
 **Action:** An agent loop (plan, act, observe) with tools: it reads the request, matches the rate card with a confidence score (Superlinked SIE embeddings plus keywords), retries when unsure, then quotes, asks a question, or holds for the freelancer, and queues a reminder. Replies pass a guard step. Nothing is sent and no money commitment is made without human approval.
 **Proof:** `SIE_API_KEY=... python3 agent.py` runs 5 synthetic cases and writes `output.json` (`"embedder": "sie:Snowflake/snowflake-arctic-embed-l-v2.0"`): C1 email quote, C2 WhatsApp scope creep held, C3 unclear web form asks a question, C4 Hindi voice note matched to the revision item, C5 PDF brief with a 25% discount held. `python3 tests/test_agent.py` checks them. Each case in `output.json` has a `trace` (the agent's plan, tool and observation at every step) and a `followups` reminder.
 # Freelance Quote Agent
+Live demo (replays a recorded SIE run, no API key in the page): https://tamia02.github.io/freelance-quote-agent/
+Demo video: https://drive.google.com/file/d/10YgQfz9-13FQY4kPlUuYYSGhcoy__GuV/view | Deck: https://drive.google.com/file/d/15mk9YkGC-Z7wRL50lAMQO027UjtRYIMt/view
+
 Built for Superlinked Infer-a-thon, Track 1. Team: Vaslix (solo).
 ## How it works (agent loop)
 `agentic.py` runs plan, act, observe for each request, up to 10 steps. The planner is a transparent rule-based policy: no LLM and no paid service. At each step it writes down why (`plan`), calls one tool, and records what it saw (`observation`). Tools:
