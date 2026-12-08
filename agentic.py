@@ -49,7 +49,12 @@ def t_history(st):
 def t_apply_rules(st):
     st["decision"] = A.apply_rules(st["case"], st["text"], st["extra"], st["cands"])
     d = st["decision"]
-    return f"rules say {d['action'].upper()}: {d['reason']}"
+    obs = f"rules say {d['action'].upper()}: {d['reason']}"
+    if d.get("addon"):
+        a = d["addon"]
+        obs += ("; add-on draft prepared for review (total " + str(a["total"]) + ", original stays HOLD)" if a["status"] == "ready_for_review"
+                else "; add-on blocked: " + "; ".join(a["blockers"]))
+    return obs
 
 def t_guard(st):
     g = A.guard_message(st["decision"]["draft_reply"])
