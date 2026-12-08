@@ -14,7 +14,10 @@ results = []
 for r in sie["results"]:
     row = dict(r, embedder=sie["embedder"], source="recorded", source_label="Recorded SIE run")
     o = off_by_case.get(r["case"])
-    if o:
+    if r.get("addon"):
+        # the recorded SIE run already carries the add-on: use it as recorded, not the offline copy
+        row["offline_addon"] = {"addon": r["addon"], "scope_review": r.get("scope_review", {}), "label": "Recorded SIE run", "source": "recorded"}
+    elif o:
         block = {k: o[k] for k in ("addon", "scope_review") if k in o}
         # line items are only attached when they reproduce the recorded total
         if "line_items" not in r and o.get("line_items") and o.get("total") == r.get("total") and o.get("matched") == r.get("matched"):
