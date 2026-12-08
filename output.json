@@ -30,6 +30,21 @@
       "currency": "INR",
       "reason": "confident match",
       "needs_human_approval": false,
+      "line_items": [
+        {
+          "sku": "LOGO",
+          "name": "logo design",
+          "qty": 1,
+          "unit_price": 8000,
+          "line_total": 8000
+        }
+      ],
+      "quantities": {
+        "LOGO": 1
+      },
+      "breakdown": [
+        "1 x logo design @ 8000 = 8000"
+      ],
       "draft_reply": "Thanks. For logo design the quote is INR 8000.",
       "draft_reply_en": "Thanks. For logo design the quote is INR 8000.",
       "guard": {
@@ -115,6 +130,79 @@
       "needs_human_approval": true,
       "draft_reply": "Add ho jayega, lekin ye agreed scope se bahar hai. Isliye pehle ek chhota add-on quote bheja jayega, aapke OK ke baad hi aage badhenge.",
       "draft_reply_en": "Happy to add that. It sits outside the agreed scope, so I will send a short add-on quote for your OK first.",
+      "scope_review": {
+        "source_message": "bhai landing page ka kaam chalu karo aur ek about page bhi add kar dena, same price me ho jayega na?",
+        "matched_service_code": "WEB-PAGE",
+        "matched_service_codes": [
+          "WEB-PAGE"
+        ],
+        "agreed_scope": [
+          {
+            "sku": "WEB-LAND",
+            "name": "landing page"
+          }
+        ],
+        "extra_deliverables": [
+          {
+            "sku": "WEB-PAGE",
+            "name": "extra website page",
+            "qty": 1,
+            "source": "bhai landing page ka kaam chalu karo aur ek about page bhi add kar dena"
+          }
+        ],
+        "policy_reason": "scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge",
+        "original_decision": "hold",
+        "addon_status": "ready_for_review"
+      },
+      "addon": {
+        "status": "ready_for_review",
+        "original_decision": "hold",
+        "currency": "INR",
+        "blockers": [],
+        "rate_card_rows": [
+          {
+            "sku": "WEB-PAGE",
+            "name": "extra website page",
+            "price": 3000
+          }
+        ],
+        "rate_card_row": {
+          "sku": "WEB-PAGE",
+          "name": "extra website page",
+          "price": 3000
+        },
+        "sku": "WEB-PAGE",
+        "name": "extra website page",
+        "qty": 1,
+        "unit_price": 3000,
+        "line_items": [
+          {
+            "sku": "WEB-PAGE",
+            "name": "extra website page",
+            "qty": 1,
+            "unit_price": 3000,
+            "line_total": 3000
+          }
+        ],
+        "base": 3000,
+        "subtotal": 3000,
+        "gst_mode": null,
+        "gst_amount": 0,
+        "total": 3000,
+        "needs_human_approval": false,
+        "draft_reply": "Add ho jayega. website ka ek extra page agreed scope se bahar hai, isliye ye alag add-on quote hai: INR 3000. Pehle aapka OK chahiye.",
+        "draft_reply_en": "Happy to add that. The extra website page is outside the agreed scope, so it is a separate add-on quote of INR 3000. Your OK is needed first.",
+        "reply_language": "hinglish",
+        "guard": {
+          "ok": true,
+          "reason": "",
+          "sie_guard": {
+            "verdict": "Safe",
+            "categories": "None",
+            "model": "Qwen/Qwen3Guard-Gen-4B"
+          }
+        }
+      },
       "guard": {
         "ok": true,
         "reason": "",
@@ -148,7 +236,7 @@
           "step": 4,
           "plan": "Apply the rules: injection check, client history, scope creep, discount limit, payment terms, confidence, quote size.",
           "tool": "apply_rules",
-          "observation": "rules say HOLD: scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge"
+          "observation": "rules say HOLD: scope creep: WEB-PAGE is outside signed scope and client asks for no extra charge; add-on draft prepared for review (total 3000, original stays HOLD)"
         },
         {
           "step": 5,
@@ -197,7 +285,7 @@
         },
         {
           "sku": "VIDEO-EDIT",
-          "confidence": 0.03
+          "confidence": 0.02
         },
         {
           "sku": "LOGO",
@@ -230,7 +318,7 @@
           "step": 2,
           "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).",
           "tool": "match",
-          "observation": "top matches: WEB-LAND 0.1, VIDEO-EDIT 0.03, LOGO 0.02"
+          "observation": "top matches: WEB-LAND 0.1, VIDEO-EDIT 0.02, LOGO 0.02"
         },
         {
           "step": 3,
@@ -290,7 +378,7 @@
         },
         {
           "sku": "VIDEO-EDIT",
-          "confidence": 0.05
+          "confidence": 0.03
         }
       ],
       "stt": "sie:openai/whisper-large-v3-turbo",
@@ -303,6 +391,21 @@
       "currency": "INR",
       "reason": "confident match",
       "needs_human_approval": false,
+      "line_items": [
+        {
+          "sku": "LOGO-REV",
+          "name": "logo extra revision round",
+          "qty": 1,
+          "unit_price": 1500,
+          "line_total": 1500
+        }
+      ],
+      "quantities": {
+        "LOGO-REV": 1
+      },
+      "breakdown": [
+        "1 x logo extra revision round @ 1500 = 1500"
+      ],
       "draft_reply": "धन्यवाद। लोगो में एक और बदलाव राउंड का कोटेशन 1500 रुपये है।",
       "draft_reply_en": "Thanks. For logo extra revision round the quote is INR 1500.",
       "guard": {
@@ -326,7 +429,7 @@
           "step": 2,
           "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).",
           "tool": "match",
-          "observation": "top matches: LOGO-REV 0.73, LOGO 0.66, VIDEO-EDIT 0.05"
+          "observation": "top matches: LOGO-REV 0.73, LOGO 0.66, VIDEO-EDIT 0.03"
         },
         {
           "step": 3,
@@ -481,6 +584,21 @@
       "currency": "INR",
       "reason": "confident match",
       "needs_human_approval": false,
+      "line_items": [
+        {
+          "sku": "LOGO",
+          "name": "logo design",
+          "qty": 1,
+          "unit_price": 8000,
+          "line_total": 8000
+        }
+      ],
+      "quantities": {
+        "LOGO": 1
+      },
+      "breakdown": [
+        "1 x logo design @ 8000 = 8000"
+      ],
       "draft_reply": "Shukriya. logo design ka quote INR 9440 hai. Ye INR 8000 plus 18% GST (INR 1440) hai, GST alag se dikhaya jayega.",
       "draft_reply_en": "Thanks. For logo design the quote is INR 9440. That is INR 8000 plus 18% GST (INR 1440), with GST shown separately.",
       "subtotal": 8000,
@@ -663,6 +781,30 @@
       "currency": "INR",
       "reason": "confident match; total above auto-quote limit 20000",
       "needs_human_approval": true,
+      "line_items": [
+        {
+          "sku": "WEB-LAND",
+          "name": "landing page",
+          "qty": 1,
+          "unit_price": 15000,
+          "line_total": 15000
+        },
+        {
+          "sku": "COPY",
+          "name": "website copywriting",
+          "qty": 1,
+          "unit_price": 2500,
+          "line_total": 2500
+        }
+      ],
+      "quantities": {
+        "WEB-LAND": 1,
+        "COPY": 1
+      },
+      "breakdown": [
+        "1 x landing page @ 15000 = 15000",
+        "1 x website copywriting @ 2500 = 2500"
+      ],
       "draft_reply": "Thanks. For landing page, website copywriting the quote is INR 20650. This total includes 18% GST (INR 3150) on INR 17500. Payment terms: 40% advance, 30% at the first draft, 30% on delivery.",
       "draft_reply_en": "Thanks. For landing page, website copywriting the quote is INR 20650. This total includes 18% GST (INR 3150) on INR 17500. Payment terms: 40% advance, 30% at the first draft, 30% on delivery.",
       "subtotal": 17500,
@@ -1123,7 +1265,7 @@
       "candidates": [
         {
           "sku": "VIDEO-EDIT",
-          "confidence": 0.93
+          "confidence": 0.92
         },
         {
           "sku": "LOGO",
@@ -1142,6 +1284,21 @@
       "currency": "INR",
       "reason": "confident match; rush delivery, the freelancer confirms availability first",
       "needs_human_approval": true,
+      "line_items": [
+        {
+          "sku": "VIDEO-EDIT",
+          "name": "short video edit",
+          "qty": 1,
+          "unit_price": 4000,
+          "line_total": 4000
+        }
+      ],
+      "quantities": {
+        "VIDEO-EDIT": 1
+      },
+      "breakdown": [
+        "1 x short video edit @ 4000 = 4000"
+      ],
       "draft_reply": "Thanks. For short video edit the quote is INR 5000. It includes a 25% rush surcharge (INR 1000). The delivery date will be confirmed after checking availability.",
       "draft_reply_en": "Thanks. For short video edit the quote is INR 5000. It includes a 25% rush surcharge (INR 1000). The delivery date will be confirmed after checking availability.",
       "rush_surcharge": 1000,
@@ -1166,7 +1323,7 @@
           "step": 2,
           "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).",
           "tool": "match",
-          "observation": "top matches: VIDEO-EDIT 0.93, LOGO 0.15, LOGO-REV 0.08"
+          "observation": "top matches: VIDEO-EDIT 0.92, LOGO 0.15, LOGO-REV 0.08"
         },
         {
           "step": 3,
@@ -1231,7 +1388,7 @@
         },
         {
           "sku": "VIDEO-EDIT",
-          "confidence": 0.06
+          "confidence": 0.04
         }
       ],
       "action": "ask",
@@ -1260,7 +1417,7 @@
           "step": 2,
           "plan": "Score every rate-card item against the text (SIE embeddings plus keywords).",
           "tool": "match",
-          "observation": "top matches: LOGO 0.3, LOGO-REV 0.14, VIDEO-EDIT 0.05"
+          "observation": "top matches: LOGO 0.3, LOGO-REV 0.14, VIDEO-EDIT 0.03"
         },
         {
           "step": 3,
@@ -1403,5 +1560,8 @@
         "draft": "Thanks for your message. I will go through it and get back to you."
       }
     }
-  ]
+  ],
+  "source": "offline keyword-only run",
+  "generated_by": "python3 agent.py --out /tmp/live2.json",
+  "model_info": "local-keyword scorer; supplied transcript; rule guard; no SIE"
 }
