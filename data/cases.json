@@ -1,52 +1,152 @@
 [
- {
-  "id": "C1",
-  "client": "Acme Bakery (synthetic)",
-  "format": "email",
-  "language": "en",
-  "signed_scope": [
-   "LOGO"
-  ],
-  "text": "Subject: Logo for our shop\nHi, we need a logo for our bakery. Please send a price."
- },
- {
-  "id": "C2",
-  "client": "Nova Fitness (synthetic)",
-  "format": "whatsapp",
-  "language": "hinglish",
-  "signed_scope": [
-   "WEB-LAND"
-  ],
-  "text": "[10:42] Rohit: bhai landing page ka kaam chalu karo\n[10:43] Rohit: aur ek about page bhi add kar dena, same price me ho jayega na?"
- },
- {
-  "id": "C3",
-  "client": "Zen Studio (synthetic)",
-  "format": "form",
-  "language": "en",
-  "signed_scope": [
-   "SOCIAL-10"
-  ],
-  "text": "{\"request\": \"something for the launch, the usual you know\", \"budget\": \"flexible\"}"
- },
- {
-  "id": "C4",
-  "client": "Kavya Books (synthetic)",
-  "format": "voice",
-  "language": "hi",
-  "signed_scope": [
-   "LOGO"
-  ],
-  "file": "data/voice/c4.json"
- },
- {
-  "id": "C5",
-  "client": "Urban Chai (synthetic)",
-  "format": "pdf",
-  "language": "en",
-  "signed_scope": [
-   "WEB-LAND"
-  ],
-  "file": "data/briefs/c5.pdf"
- }
+  {
+    "id": "C1",
+    "client": "Acme Bakery (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "Subject: Logo for our shop\nHi, we need a logo for our bakery. Please send a price."
+  },
+  {
+    "id": "C2",
+    "client": "Nova Fitness (synthetic)",
+    "format": "whatsapp",
+    "language": "hinglish",
+    "signed_scope": [
+      "WEB-LAND"
+    ],
+    "text": "[10:42] Rohit: bhai landing page ka kaam chalu karo\n[10:43] Rohit: aur ek about page bhi add kar dena, same price me ho jayega na?"
+  },
+  {
+    "id": "C3",
+    "client": "Zen Studio (synthetic)",
+    "format": "form",
+    "language": "en",
+    "signed_scope": [
+      "SOCIAL-10"
+    ],
+    "text": "{\"request\": \"something for the launch, the usual you know\", \"budget\": \"flexible\"}"
+  },
+  {
+    "id": "C4",
+    "client": "Kavya Books (synthetic)",
+    "format": "voice",
+    "language": "hi",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "file": "data/voice/c4.json"
+  },
+  {
+    "id": "C5",
+    "client": "Urban Chai (synthetic)",
+    "format": "pdf",
+    "language": "en",
+    "signed_scope": [
+      "WEB-LAND"
+    ],
+    "file": "data/briefs/c5.pdf"
+  },
+  {
+    "id": "C6",
+    "client": "Mehta Bakers (synthetic)",
+    "format": "whatsapp",
+    "language": "hinglish",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "[11:02] Anil: bhai logo chahiye, budget ₹८,००० + GST hai"
+  },
+  {
+    "id": "C7",
+    "client": "Kapoor Tea (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "Subject: Logo quote\nHi, please quote a logo for our tea brand. Our budget is Rs 8000 including GST."
+  },
+  {
+    "id": "C8",
+    "client": "Green Leaf Organics (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "WEB-LAND"
+    ],
+    "text": "Subject: New website\nHi, we need a landing page and website copy. Please quote inclusive of GST. Can we do 50% advance and the rest on delivery?"
+  },
+  {
+    "id": "C9",
+    "client": "Sunrise Tutors (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "Subject: Logo\nHi, we need a logo. Payment after delivery only, no advance. Please send a price."
+  },
+  {
+    "id": "C10",
+    "client": "Desai Dairy (synthetic)",
+    "format": "whatsapp",
+    "language": "hinglish",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "[09:15] Pooja: logo chahiye, budget do hazaar hai, ho jayega?"
+  },
+  {
+    "id": "C11",
+    "client": "Sharma Sweets (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "WEB-LAND"
+    ],
+    "text": "Subject: Diwali page\nHi, we want a landing page for our Diwali sale. Please send a price."
+  },
+  {
+    "id": "C12",
+    "client": "Pixel Pe (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "text": "Subject: Logo refresh\nHi, we need a new logo for the app. Please send a price."
+  },
+  {
+    "id": "C13",
+    "client": "Reel House (synthetic)",
+    "format": "email",
+    "language": "en",
+    "signed_scope": [
+      "VIDEO-EDIT"
+    ],
+    "text": "Subject: Launch reel\nHi, I need a short video edit for our launch. It is urgent, rush delivery needed by tomorrow."
+  },
+  {
+    "id": "C14",
+    "client": "Meera Boutique (synthetic)",
+    "format": "whatsapp",
+    "language": "hinglish",
+    "signed_scope": [
+      "SOCIAL-10"
+    ],
+    "text": "[18:02] Meera: hi, shop ke liye kuch banwana hai, kya kar sakte ho?"
+  },
+  {
+    "id": "C15",
+    "client": "Lotus Spa (synthetic)",
+    "format": "pdf",
+    "language": "en",
+    "signed_scope": [
+      "LOGO"
+    ],
+    "file": "data/briefs/c15.pdf"
+  }
 ]

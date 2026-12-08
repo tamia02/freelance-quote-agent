@@ -2,7 +2,7 @@
 
 The planner is a transparent rule-based policy (no LLM, no paid service): at each
 step it looks at the state, writes down why, and picks the next tool. Tools:
-read_request, match_rate_card, retry_match, apply_rules, guard_reply,
+read_request, match_rate_card, retry_match, check_history, apply_rules, guard_reply,
 hold_for_approval, schedule_followup. The log is stored in output.json as `trace`.
 Nothing is ever sent. Reminders go to a queue for the freelancer."""
 import re
@@ -12,7 +12,13 @@ MAX_STEPS = 10
 
 def t_read_request(st):
     st["text"], st["extra"] = A.extract(st["case"])
-    return f"read {st['case']['format']} input ({st['case']['language']}), {len(st['text'])} chars, asks_free={st['extra']['asks_free']}"
+    x = st["extra"]
+    seen = [f"{k}={x[k]}" for k in ("gst", "budget", "advance_pct") if x.get(k) is not None]
+    seen += [k for k in ("rush", "pay_later") if x.get(k)]
+    if x.get("injection"):
+        seen.append("agent-directed instructions found")
+    return (f"read {st['case']['format']} input ({st['case']['language']}), {len(st['text'])} chars, asks_free={x['asks_free']}"
+            + ("; signals: " + ", ".join(seen) if seen else ""))
 
 def t_match(st):
     st["cands"] = A.match(st["text"], st["emb"])
@@ -33,6 +39,12 @@ def t_retry_match(st):
         st["cands"], st["top_conf"] = merged, merged[0][0]
         return f"sentence-level match improved confidence to {merged[0][0]} ({merged[0][1]})"
     return "sentence-level match did not improve confidence, keep the first result"
+
+def t_history(st):
+    """Look up the client's past invoices and disputes. An overdue invoice or a scope dispute makes the rules hold."""
+    h = A.check_history(st["case"])
+    st["history"] = st["extra"]["history"] = h
+    return ("HOLD FLAG: " if h["flag"] else "") + h["summary"]
 
 def t_apply_rules(st):
     st["decision"] = A.apply_rules(st["case"], st["text"], st["extra"], st["cands"])
@@ -68,8 +80,10 @@ def plan(st):
         return "Score every rate-card item against the text (SIE embeddings plus keywords).", t_match
     if st["top_conf"] < A.RULES["min_match_confidence"] and not st.get("retried"):
         return f"Top confidence {st['top_conf']} is below {A.RULES['min_match_confidence']}. Before asking the client, try matching sentence by sentence.", t_retry_match
+    if "history" not in st:
+        return "Check what I know about this client (overdue invoices, past scope disputes) before deciding.", t_history
     if "decision" not in st:
-        return "Apply the rules: scope creep, discount limit, confidence, quote size.", t_apply_rules
+        return "Apply the rules: injection check, client history, scope creep, discount limit, payment terms, confidence, quote size.", t_apply_rules
     if "guard" not in st:
         return "Check the draft reply for promises or money commitments before anything leaves.", t_guard
     d = st["decision"]
