@@ -26,6 +26,74 @@ def normalize_numbers(text):
         return m.group(0) if n is None else str(int(n * mult))
     return re.sub(rf"({_W})\s+({'|'.join(MULT)})(?![\w\u0900-\u097F])", rep, t, flags=re.I)
 
+# ---- quantities ----
+_EN_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+QTY_WORDS = dict(_EN_NUM, **{w: int(n) for w, n in UNITS.items() if n == int(n) and n <= 10})
+_NUMW = "|".join(sorted(map(re.escape, QTY_WORDS), key=len, reverse=True))
+_NUM = rf"(?:\d{{1,2}}|{_NUMW})"
+_B = r"(?<![\w\u0900-\u097F.])"
+_E = r"(?![\w\u0900-\u097F])"
+_VAGUE = r"(?:a\s+couple\s+of|couple\s+of|some|few|several|multiple|many|kuch|kai|कुछ|कई)"
+_SEP = r"(?:\s*[-\u2013\u2014]\s*|\s+(?:to|se|से)\s+)"
+_PRE = re.compile(rf"(?:{_B}(?P<a>{_NUM}){_SEP}(?P<b>{_NUM})|{_B}(?P<n>{_NUM})|{_B}(?P<v>{_VAGUE}))\s+(?P<adj>(?:[\w\u0900-\u097F]+\s+)?)$")
+_SUF = re.compile(r"^\s*(?:x|\u00d7|:|=|-)\s*(?P<n>\d{1,2})(?![\w\u0900-\u097F%.]|\s*(?:days?|din|hours?|ghante|weeks?|hafte?|percent|baje)\b)")
+_NOT_ADJ = {"din", "days", "day", "hours", "mein", "me", "में", "by", "for", "of", "and", "aur", "और", "to", "se", "from",
+            "the", "in", "on", "ke", "ka", "ki", "का", "के", "की", "tak", "with", "or"}
+_NOUNS = {"reel": r"(?:reels?|रील्स|रीलें|रीलों|रील)", "logo": r"(?:logos?|लोगो)",
+          "page": r"(?<!landing )(?:pages?|पेजेस|पेज)", "post": r"(?:posts?|पोस्ट्स|पोस्ट)"}
+_NOUN_RE = {g: re.compile(rf"(?<![\w\u0900-\u097F]){p}{_E}") for g, p in _NOUNS.items()}
+_PLURAL = {"रील्स", "रीलें", "रीलों", "पेजेस", "पोस्ट्स"}
+
+# "do" is the Hindi number 2 but also the English verb ("can you do logo design"). It is not a count after these words.
+_DO_VERB_CTX = {"can", "could", "you", "to", "please", "will", "would", "we", "i", "they", "should", "must", "shall", "may",
+                "might", "let", "lets", "let's", "not", "did", "does", "what", "who", "and", "just", "also", "u", "ya", "how", "will"}
+
+def _val(tok):
+    return int(tok) if tok.isdigit() else QTY_WORDS[tok]
+
+def read_quantities(text):
+    """Explicit counts tied to a deliverable noun, from text already passed through normalize_numbers and lower().
+
+    Returns (quantities, ambiguous).
+    quantities: {group: int}, group is one of reel, logo, page, post. A count counts only when it sits
+      right before the noun (optionally with one word between, "3 short reels", "तीन रील") or right after it
+      with a marker ("reels x 3", "logo: 2"). Dates ("by the 3rd"), budgets ("8000"), percents and
+      durations never attach to a noun, so they are not quantities. "landing page" is not the "page" group.
+    ambiguous: {group: detail} only for a group with NO exact count. A range ("2-3 reels", "2 se 3 reels"),
+      a vague word ("some reels", "kuch reels", "few") and a bare plural without any count ("reels",
+      "रील्स") are ambiguous: the exact count must be asked. A bare singular ("a logo") is not ambiguous and
+      means one. Posts are never flagged because SOCIAL-10 is a fixed pack."""
+    t = " ".join(text.split())
+    qty, amb = {}, {}
+    for g, rx in _NOUN_RE.items():
+        found, flag = [], None
+        for m in rx.finditer(t):
+            pre = _PRE.search(t[max(0, m.start() - 40):m.start()])
+            if pre and pre.group("adj").strip() in _NOT_ADJ:
+                pre = None
+            if pre and pre.group("n") == "do":
+                prev = t[:max(0, m.start() - 40) + pre.start()].split()[-1:]
+                if prev and prev[0] in _DO_VERB_CTX:
+                    pre = None
+            suf = _SUF.match(t[m.end():])
+            if pre and pre.group("n"):
+                found.append(_val(pre.group("n")))
+            elif pre and pre.group("a"):
+                flag = flag or f"range {_val(pre.group('a'))}-{_val(pre.group('b'))}"
+            elif pre and pre.group("v"):
+                flag = flag or "vague count '" + pre.group("v") + "'"
+            elif suf:
+                found.append(int(suf.group("n")))
+            elif g != "post" and (m.group(0).endswith("s") and m.group(0).isascii() or m.group(0) in _PLURAL):
+                flag = flag or "plural with no count"
+        if len(set(found)) > 1:
+            amb[g] = "conflicting counts " + "/".join(str(n) for n in sorted(set(found)))
+        elif found:
+            qty[g] = found[0]
+        elif flag:
+            amb[g] = flag
+    return qty, amb
+
 GST_INC = re.compile(r"(inclusive|incl\.?|including|included|with)\s+(of\s+)?(the\s+)?(18\s*%\s*)?gst|gst\s*(inclusive|included|incl\b)|all[- ]inclusive|gst\s*(sahit|shamil)")
 GST_EXC = re.compile(r"(\+|plus|excluding|exclusive of|excl\.?|extra|without|alag se)\s*(of\s+)?(the\s+)?(18\s*%\s*)?gst|gst\s*(extra|exclusive|excluded|alag|\+)")
 RUSH = re.compile(r"\b(rush|urgent|urgently|asap|express delivery|by tomorrow|within (24|48) hours|same[- ]day|overnight|"
@@ -75,7 +143,8 @@ def read_signals(text):
         m = p.search(raw) if "(?m)" in p.pattern else p.search(t)
         if m:
             inj.append(" ".join(m.group(0).split())[:80])
-    return {"gst": gst, "rush": bool(RUSH.search(t)), "budget": _first(BUDGET, t),
+    qty, qamb = read_quantities(t)
+    return {"quantities": qty, "qty_ambiguous": qamb, "gst": gst, "rush": bool(RUSH.search(t)), "budget": _first(BUDGET, t),
             "discount_text_pct": _first(DISC, t) or 0, "advance_pct": adv,
             "pay_later": bool(PAY_LATER.search(t)), "mentions_terms": bool(TERMS.search(t)),
             "injection": inj}

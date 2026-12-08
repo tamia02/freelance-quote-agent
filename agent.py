@@ -90,14 +90,31 @@ def check_history(case):
 def _round(x):
     return int(x + 0.5)
 
-def price_quote(hits, extra):
-    """Price in INR. Rate-card prices are ex-GST. Rush surcharge is added first, then GST if the client mentions GST."""
-    base = sum(BY_SKU[k]["price"] for k in hits)
+def price_quote(hits, extra, quantities=None):
+    """Price in INR. Rate-card prices are ex-GST. Each line is qty x unit price (qty defaults to 1).
+    Rush surcharge is added first, then GST if the client mentions GST."""
+    q = quantities or {}
+    lines = [{"sku": k, "name": BY_SKU[k]["name"], "qty": q.get(k, 1), "unit_price": BY_SKU[k]["price"],
+              "line_total": q.get(k, 1) * BY_SKU[k]["price"]} for k in hits]
+    base = sum(l["line_total"] for l in lines)
     rush = _round(base * RULES["rush_surcharge_pct"] / 100) if extra.get("rush") else 0
     sub = base + rush
     mode = extra.get("gst")
     gst = _round(sub * CARD["gst_pct"] / 100) if mode else 0
-    return {"base": base, "rush": rush, "subtotal": sub, "gst_mode": mode, "gst_amount": gst, "grand": sub + gst}
+    return {"base": base, "rush": rush, "subtotal": sub, "gst_mode": mode, "gst_amount": gst, "grand": sub + gst, "lines": lines}
+
+# Client noun group (signals.read_quantities) -> rate-card sku. Posts are not mapped: SOCIAL-10 is a fixed pack of 10.
+NOUN_SKU = {"reel": "VIDEO-EDIT", "logo": "LOGO", "page": "WEB-PAGE"}
+
+def sku_quantities(extra):
+    """({sku: explicit qty}, {sku: (noun, detail)}) from the signals; ambiguity wins only when no exact count was given."""
+    q = {NOUN_SKU[g]: n for g, n in (extra.get("quantities") or {}).items() if g in NOUN_SKU}
+    a = {NOUN_SKU[g]: (g + "s", d) for g, d in (extra.get("qty_ambiguous") or {}).items() if g in NOUN_SKU}
+    return q, a
+
+def qty_name(l, lang):
+    n = item_name(l["sku"], lang)
+    return f"{l['qty']} x {n}" if l["qty"] > 1 else n
 
 def terms_for(base):
     """Standard payment terms: one advance below the milestone threshold, three milestones at or above it."""
@@ -152,6 +169,16 @@ REPLIES = {
         "hi": "धन्यवाद। {names} का कोटेशन {total} रुपये है।"},
 }
 
+ASK_COUNT = {
+    "en": "Could you confirm exactly how many {names} you need? I will send the quote once I have the count.",
+    "hinglish": "Kripya bata dijiye ki {names} exactly kitne chahiye. Count milte hi quote bheja jayega.",
+    "hi": "कृपया बताइए कि {names} ठीक-ठीक कितने चाहिए। गिनती मिलते ही कोटेशन भेजा जाएगा।"}
+
+ADDON = {
+    "en": "Happy to add that. The {names} is outside the agreed scope, so it is a separate add-on quote of {cur} {total}. Your OK is needed first.",
+    "hinglish": "Add ho jayega. {names} agreed scope se bahar hai, isliye ye alag add-on quote hai: {cur} {total}. Pehle aapka OK chahiye.",
+    "hi": "जोड़ दिया जाएगा। {names} तय किए गए काम से बाहर है, इसलिए यह अलग अतिरिक्त कोटेशन है: {total} रुपये। पहले आपकी मंज़ूरी चाहिए।"}
+
 def reply_lang(case):
     return case["language"] if case["language"] in ("en", "hi", "hinglish") else "en"
 
@@ -164,6 +191,91 @@ def item_name(sku, lang):
     i = BY_SKU[sku]
     return i.get({"hi": "name_hi", "hinglish": "name_hinglish"}.get(lang, "name"), i["name"])
 
+def scope_creep_items(case, extra, cands):
+    """Extra work the client wants at no charge (asks_free). Rule: one unit of each signed-scope sku is already
+    agreed, so for a signed sku with qty N the extra work is N-1 units (qty None if the count is unclear);
+    a matched sku that is not in the signed scope is entirely extra (its stated qty, default 1).
+    Only extra work is ever priced in an add-on, never work covered by the signed scope."""
+    if not extra.get("asks_free"):
+        return []
+    q, amb = sku_quantities(extra)
+    signed, items = case.get("signed_scope", []), []
+    for s, k in cands:
+        if s < RULES["min_match_confidence"]:
+            continue
+        n = None if (k in amb and k not in q) else q.get(k, 1)
+        extra_n = n if (k not in signed or n is None) else n - 1
+        if k in signed and n == 1:
+            continue
+        if extra_n is None or extra_n > 0:
+            items.append({"sku": k, "qty": extra_n, "outside": k not in signed})
+    return items
+
+def _snippet(text, sku):
+    """The part of the client message that mentions the item (first clause containing one of its keywords)."""
+    kws = [w.lower() for w in BY_SKU[sku]["keywords"]]
+    for part in re.split(r"[.!?,;\u0964]", text):
+        if any(w in part.lower() for w in kws):
+            return " ".join(part.split())
+    return None
+
+def _money_frags(p, extra):
+    frags = []
+    if p["gst_mode"]:
+        frags.append(("gst_incl" if p["gst_mode"] == "inclusive" else "gst_excl", dict(pct=CARD["gst_pct"], sub=p["subtotal"], gst=p["gst_amount"], cur=CARD["currency"])))
+    if p["rush"]:
+        frags.append(("rush", dict(pct=RULES["rush_surcharge_pct"], rush=p["rush"], cur=CARD["currency"])))
+    return frags
+
+def build_scope_review(case, text, extra, cands, items, reason, blockers):
+    """C2 style hold: keep the HOLD, and prepare (never send) a paid add-on draft for the extra work only.
+    status is ready_for_review only when the free-work request is the sole blocker and every extra item has a
+    rate-card price and a clear count. Everything else stays blocked and lists what the freelancer must resolve."""
+    signed = case.get("signed_scope", [])
+    review = {"source_message": text, "matched_service_code": items[0]["sku"], "matched_service_codes": [i["sku"] for i in items],
+              "agreed_scope": [{"sku": k, "name": BY_SKU[k]["name"]} for k in signed if k in BY_SKU],
+              "extra_deliverables": [{"sku": i["sku"], "name": BY_SKU[i["sku"]]["name"], "qty": i["qty"], "source": _snippet(text, i["sku"])} for i in items],
+              "policy_reason": reason, "original_decision": "hold"}
+    blockers = list(blockers)
+    if not signed:
+        blockers.append("agreed scope is not recorded for this client")
+    for i in items:
+        row = BY_SKU[i["sku"]]
+        if row.get("price") is None:
+            blockers.append(f"no rate-card price for {i['sku']} ({row['name']}): set a price before quoting")
+        if i["qty"] is None:
+            blockers.append(f"exact count of {row['name']} is unclear: ask the client")
+    addon = {"status": "blocked", "original_decision": "hold", "currency": CARD["currency"], "blockers": blockers}
+    priced = [i for i in items if BY_SKU[i["sku"]].get("price") is not None and i["qty"] is not None]
+    if priced:
+        addon["rate_card_rows"] = [{"sku": i["sku"], "name": BY_SKU[i["sku"]]["name"], "price": BY_SKU[i["sku"]]["price"]} for i in priced]
+        addon["rate_card_row"] = addon["rate_card_rows"][0]
+    if len(priced) == len(items) and not blockers:
+        p = price_quote([i["sku"] for i in items], extra, {i["sku"]: i["qty"] for i in items})
+        lang = reply_lang(case)
+        names = ", ".join(qty_name(l, lang) for l in p["lines"])
+        names_en = ", ".join(qty_name(l, "en") for l in p["lines"])
+        kw = dict(cur=CARD["currency"], total=p["grand"])
+        d, e = ADDON[lang].format(names=names, **kw), ADDON["en"].format(names=names_en, **kw)
+        for key, a in _money_frags(p, extra):
+            d, e = d + " " + REPLIES[key][lang].format(**a), e + " " + REPLIES[key]["en"].format(**a)
+        g = guard_message(d)
+        addon.update(sku=items[0]["sku"], name=BY_SKU[items[0]["sku"]]["name"], qty=p["lines"][0]["qty"], unit_price=p["lines"][0]["unit_price"],
+                     line_items=p["lines"], base=p["base"], subtotal=p["subtotal"], gst_mode=p["gst_mode"], gst_amount=p["gst_amount"],
+                     total=p["grand"], needs_human_approval=bool(p["grand"] > RULES["auto_quote_limit"] or p["rush"]),
+                     draft_reply=d, draft_reply_en=e, reply_language=lang, guard=g)
+        if p["rush"]:
+            addon["rush_surcharge"] = p["rush"]
+        budget = extra.get("budget")
+        if budget is not None and budget < p["grand"] * (100 - RULES["max_discount_pct"]) / 100:
+            addon["blockers"].append(f"client budget {budget} is well below the add-on price {p['grand']}: confirm before quoting")
+        if g["ok"] and not addon["blockers"]:
+            addon["status"] = "ready_for_review"
+        elif not g["ok"]:
+            addon["blockers"].append("add-on draft failed the guard: " + g.get("reason", ""))
+    review["addon_status"] = addon["status"]
+    return review, addon
+
 def apply_rules(case, text, extra, cands):
     """Rules step: turn matched candidates plus rules into quote / ask / hold."""
     out = {}
@@ -172,6 +284,8 @@ def apply_rules(case, text, extra, cands):
     def hold(reason, kind):
         out.update(action="hold", reason=reason, needs_human_approval=True)
         out["draft_reply"], out["draft_reply_en"] = reply(kind, case)
+    qmap, qamb = sku_quantities(extra)
+    creep = scope_creep_items(case, extra, cands)
     # RULE 0 (hold): text that tries to instruct the agent. It is data, never an instruction.
     if extra.get("injection"):
         out["injection_suspected"] = True
@@ -180,25 +294,35 @@ def apply_rules(case, text, extra, cands):
     elif hist.get("flag"):
         hold("client history: " + "; ".join(hist["reasons"]), "neutral")
     # RULE 2 (hold): scope creep, asking for work outside the signed scope at no extra cost
-    elif extra.get("asks_free") and [k for s, k in cands if s >= RULES["min_match_confidence"] and k not in case["signed_scope"]]:
-        out_of_scope = [k for s, k in cands if s >= RULES["min_match_confidence"] and k not in case["signed_scope"]]
-        hold("scope creep: " + ", ".join(out_of_scope) + " is outside signed scope and client asks for no extra charge", "scope")
+    elif creep:
+        outside = [i["sku"] + (f" x{i['qty']}" if i["qty"] and i["qty"] > 1 else "") for i in creep if i["outside"]]
+        beyond = [f"{i['qty'] or 'an unclear number of'} extra {i['sku']} beyond the signed quantity" for i in creep if not i["outside"]]
+        clauses = ([", ".join(outside) + " is outside signed scope"] if outside else []) + beyond
+        hold("scope creep: " + "; ".join(clauses) + " and client asks for no extra charge", "scope")
     # RULE 3 (hold): discount above limit
     elif extra.get("discount_asked_pct", 0) > RULES["max_discount_pct"]:
         hold(f"discount {extra['discount_asked_pct']}% exceeds {RULES['max_discount_pct']}% limit", "discount")
     # RULE 4 (hold): payment terms below our minimum advance
-    elif extra.get("pay_later") or (extra.get("advance_pct") is not None and cands and extra["advance_pct"] < terms_for(sum(BY_SKU[k]["price"] for s, k in cands if s >= RULES["min_match_confidence"]))[0][0]):
+    elif extra.get("pay_later") or (extra.get("advance_pct") is not None and cands and extra["advance_pct"] < terms_for(sum(BY_SKU[k]["price"] * qmap.get(k, 1) for s, k in cands if s >= RULES["min_match_confidence"]))[0][0]):
         why = "client wants to pay after delivery or with no advance" if extra.get("pay_later") else f"client offers {extra['advance_pct']}% advance, below our minimum"
         hold("non-standard payment terms: " + why, "terms")
     # ASK when unsure
     elif top is None or top_conf < RULES["min_match_confidence"]:
         out.update(action="ask", reason=f"low confidence ({top_conf})", needs_human_approval=False)
         out["draft_reply"], out["draft_reply_en"] = reply("ask", case)
+    elif any(k in qamb and k not in qmap for s, k in cands if s >= RULES["min_match_confidence"]):
+        # The count is a range, vague or missing for a matched deliverable: ask for it, do not price.
+        k = next(k for s, k in cands if s >= RULES["min_match_confidence"] and k in qamb and k not in qmap)
+        noun, detail = qamb[k]
+        lang = reply_lang(case)
+        out.update(action="ask", reason=f"exact count of {noun} is missing ({detail})", needs_human_approval=False, missing_detail=f"exact count of {noun}")
+        out["draft_reply"] = ASK_COUNT[lang].format(names=item_name(k, lang))
+        out["draft_reply_en"] = ASK_COUNT["en"].format(names=BY_SKU[k]["name"])
     else:
         hits = [k for s, k in cands if s >= RULES["min_match_confidence"]]
         # A revision of something already in the signed scope is quoted alone: the client already has the base item.
         hits = [k for k in hits if not (k + "-REV" in hits and k in case.get("signed_scope", []))]
-        p = price_quote(hits, extra)
+        p = price_quote(hits, extra, qmap)
         # The amount the client pays is compared with their stated budget. A GST-inclusive budget is compared with the GST-inclusive price.
         pay = p["grand"] if p["gst_mode"] == "inclusive" else p["subtotal"]
         budget = extra.get("budget")
@@ -210,16 +334,17 @@ def apply_rules(case, text, extra, cands):
         needs = p["grand"] > RULES["auto_quote_limit"]
         out.update(action="quote", matched=hits, total=p["grand"], currency=CARD["currency"],
                    reason="confident match", needs_human_approval=True if needs or p["rush"] else False)
+        out["line_items"] = p["lines"]
+        out["quantities"] = {l["sku"]: l["qty"] for l in p["lines"]}
+        out["breakdown"] = [f"{l['qty']} x {l['name']} @ {l['unit_price']} = {l['line_total']}" for l in p["lines"]]
         lang = reply_lang(case)
         kw = dict(cur=CARD["currency"], total=p["grand"])
-        out["draft_reply"], out["draft_reply_en"] = reply("quote", case, names=", ".join(item_name(k, lang) for k in hits), **kw)
-        out["draft_reply_en"] = REPLIES["quote"]["en"].format(names=", ".join(BY_SKU[k]["name"] for k in hits), **kw)
-        frags = []
+        out["draft_reply"] = REPLIES["quote"][lang].format(names=", ".join(qty_name(l, lang) for l in p["lines"]), **kw)
+        out["draft_reply_en"] = REPLIES["quote"]["en"].format(names=", ".join(qty_name(l, "en") for l in p["lines"]), **kw)
+        frags = _money_frags(p, extra)
         if p["gst_mode"]:
-            frags.append(("gst_incl" if p["gst_mode"] == "inclusive" else "gst_excl", dict(pct=CARD["gst_pct"], sub=p["subtotal"], gst=p["gst_amount"], cur=CARD["currency"])))
             out.update(subtotal=p["subtotal"], gst_mode=p["gst_mode"], gst_amount=p["gst_amount"])
         if p["rush"]:
-            frags.append(("rush", dict(pct=RULES["rush_surcharge_pct"], rush=p["rush"], cur=CARD["currency"])))
             out["rush_surcharge"] = p["rush"]
         if extra.get("mentions_terms") or p["base"] >= RULES["milestone_threshold"]:
             ms, key = terms_for(p["base"])
@@ -233,6 +358,18 @@ def apply_rules(case, text, extra, cands):
             out["reason"] += f"; total above auto-quote limit {RULES['auto_quote_limit']}"
         if p["rush"]:
             out["reason"] += "; rush delivery, the freelancer confirms availability first"
+    if creep and out.get("action") == "hold":
+        # Other hold reasons (injection, history, discount, payment terms) make the add-on blocked, never ready.
+        blockers = []
+        if extra.get("injection"):
+            blockers.append("possible prompt injection in the client text")
+        if hist.get("flag"):
+            blockers.append("client history: " + "; ".join(hist["reasons"]))
+        if extra.get("discount_asked_pct", 0) > RULES["max_discount_pct"]:
+            blockers.append(f"discount {extra['discount_asked_pct']}% exceeds the {RULES['max_discount_pct']}% limit")
+        if extra.get("pay_later") or extra.get("advance_pct") is not None and extra["advance_pct"] < RULES["advance_pct"]:
+            blockers.append("non-standard payment terms")
+        out["scope_review"], out["addon"] = build_scope_review(case, text, extra, cands, creep, out["reason"], blockers)
     return out
 
 def guard_message(msg):
@@ -271,6 +408,9 @@ def main():
     cases = json.load(open("data/cases.json", encoding="utf-8"))
     out_path = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "output.json"
     res = {"embedder": emb.name, "results": [run_case(c, emb) for c in cases]}
+    if out_path != "output.json":  # the recorded SIE run (output.json) keeps its original shape
+        res.update(source="offline keyword-only run", generated_by="python3 agent.py --out " + out_path,
+                   model_info="local-keyword scorer; supplied transcript; rule guard; no SIE")
     json.dump(res, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     for r in res["results"]:
         print(r["case"], r["action"].upper(), r.get("matched", ""), r.get("total", ""), "|", r["reason"], "|", len(r["trace"]), "steps")
