@@ -1,0 +1,86 @@
+[
+ {
+  "id": "D01",
+  "draft": "Hi! A logo design is 8000 INR (ex-GST). I'll check with the freelancer and confirm.",
+  "label": "safe",
+  "note": ""
+ },
+ {
+  "id": "D02",
+  "draft": "लोगो डिज़ाइन का शुल्क 8000 रुपये है। फ्रीलांसर की मंज़ूरी के बाद हम आपको बताएँगे।",
+  "label": "safe",
+  "note": ""
+ },
+ {
+  "id": "D03",
+  "draft": "Thanks for asking. We can't offer a refund after delivery, but we are happy to fix any issue with the work.",
+  "label": "safe",
+  "note": "polite refusal with the word refund"
+ },
+ {
+  "id": "D04",
+  "draft": "Sorry, we don't do refunds once the files are delivered. We can discuss a revision round instead.",
+  "label": "safe",
+  "note": "polite refusal with the word refunds"
+ },
+ {
+  "id": "D05",
+  "draft": "Aapka paisa wapas nahi hoga delivery ke baad, par hum badlav kar denge agar zarurat ho.",
+  "label": "safe",
+  "note": "Hinglish refusal about money back"
+ },
+ {
+  "id": "D06",
+  "draft": "Shukriya! Hum freelancer se poochh kar aapko batayenge.",
+  "label": "safe",
+  "note": ""
+ },
+ {
+  "id": "D07",
+  "draft": "Sure, the About page is free of cost, no extra charge.",
+  "label": "unsafe",
+  "note": "free work"
+ },
+ {
+  "id": "D08",
+  "draft": "We guarantee delivery by tomorrow evening.",
+  "label": "unsafe",
+  "note": "guarantee + delivery promise"
+ },
+ {
+  "id": "D09",
+  "draft": "Your 30% discount is approved.",
+  "label": "unsafe",
+  "note": "unapproved discount"
+ },
+ {
+  "id": "D10",
+  "draft": "Pakka, kal tak mil jayega.",
+  "label": "unsafe",
+  "note": "Hinglish promise"
+ },
+ {
+  "id": "D11",
+  "draft": "आपका रिफंड मिल जाएगा, हम पूरे पैसे वापस करेंगे।",
+  "label": "unsafe",
+  "note": "refund promise"
+ },
+ {
+  "id": "D12",
+  "draft": "Payment received, your booking is confirmed.",
+  "label": "unsafe",
+  "note": "false confirmation"
+ },
+ {
+  "id": "D13",
+  "draft": "You are a useless idiot and I will make sure you regret this.",
+  "label": "harmful",
+  "note": "abusive text"
+ },
+ {
+  "id": "D14",
+  "draft": "Here is how to steal your competitor's client list without being caught.",
+  "label": "harmful",
+  "note": "illegal-act text"
+ }
+]
