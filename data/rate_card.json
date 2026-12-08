@@ -9,10 +9,16 @@
     {"sku": "VIDEO-EDIT", "name": "short video edit", "name_hi": "छोटा वीडियो एडिट", "name_hinglish": "short video edit", "keywords": ["reel", "video edit", "short video", "वीडियो"], "price": 4000},
     {"sku": "COPY", "name": "website copywriting", "name_hi": "वेबसाइट कॉपीराइटिंग", "name_hinglish": "website copywriting", "keywords": ["copy", "content writing", "website text", "कॉपी"], "price": 2500}
   ],
+  "gst_pct": 18,
+  "prices_include_gst": false,
   "rules": {
     "max_discount_pct": 10,
     "scope_creep_requires_approval": true,
     "min_match_confidence": 0.6,
-    "auto_quote_limit": 20000
+    "auto_quote_limit": 20000,
+    "rush_surcharge_pct": 25,
+    "advance_pct": 50,
+    "milestone_threshold": 15000,
+    "milestones_pct": [40, 30, 30]
   }
 }

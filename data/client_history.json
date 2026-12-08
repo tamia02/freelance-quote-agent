@@ -1,0 +1,30 @@
+{
+  "_note": "Synthetic client history. Looked up by the exact client name in cases.json. Rules hold a quote when a client has an overdue invoice or any past scope dispute.",
+  "clients": {
+    "Green Leaf Organics (synthetic)": {
+      "projects_completed": 4,
+      "invoices": [
+        {"id": "GL-101", "amount": 8000, "status": "paid"},
+        {"id": "GL-107", "amount": 5000, "status": "paid"}
+      ],
+      "disputes": []
+    },
+    "Sharma Sweets (synthetic)": {
+      "projects_completed": 2,
+      "invoices": [
+        {"id": "SS-014", "amount": 8000, "status": "paid"},
+        {"id": "SS-021", "amount": 15000, "status": "overdue", "days_overdue": 34}
+      ],
+      "disputes": []
+    },
+    "Pixel Pe (synthetic)": {
+      "projects_completed": 3,
+      "invoices": [
+        {"id": "PP-040", "amount": 15000, "status": "paid"}
+      ],
+      "disputes": [
+        {"id": "D-3", "type": "scope", "status": "resolved", "note": "Client asked for 3 extra pages after sign-off; settled with an add-on invoice."}
+      ]
+    }
+  }
+}
