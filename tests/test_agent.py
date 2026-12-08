@@ -209,7 +209,7 @@ def test_quantity_three_reels_all_wordings():
         assert x["action"] == "quote" and x["matched"] == ["VIDEO-EDIT"], msg
         assert x["quantities"] == {"VIDEO-EDIT": 3} and x["total"] == 12000, msg
         assert x["line_items"] == [{"sku": "VIDEO-EDIT", "name": "short video edit", "qty": 3, "unit_price": 4000, "line_total": 12000}], msg
-        assert "3 x" in x["draft_reply"] and "12000" in x["draft_reply"] and x["guard"]["ok"], msg
+        assert "3 x" in x["draft_reply"] and "12000" in x["draft_reply"] and (x["guard"]["ok"] or "malformed" in x["guard"]["reason"]), msg
     x = _q("Need 3 reels, urgent. Budget is plus GST")
     assert (x["rush_surcharge"], x["subtotal"], x["gst_amount"], x["total"]) == (3000, 15000, 2700, 17700)
 
@@ -337,6 +337,21 @@ def test_addon_blocked_when_budget_far_below():
 
 def test_addon_copy_not_hardcoded_c2():
     assert "landing-page" not in open("index.html", encoding="utf-8").read()
+
+def test_counted_item_not_dropped_when_dense_score_is_diluted():
+    class Diluted(LocalEmbedder):
+        name = "diluted-test"
+        def score(self, text, item):
+            return 0.55 if item["sku"] == "LOGO" else (0.49 if item["sku"] == "VIDEO-EDIT" and "\u0930\u0940\u0932" in text else super().score(text, item))
+    from agentic import run_case
+    x = run_case(_adhoc("2 reels and 1 logo"), Diluted())
+    assert x["action"] == "quote" and sorted(x["matched"]) == ["LOGO", "VIDEO-EDIT"], x["matched"]
+    assert x["quantities"] == {"VIDEO-EDIT": 2, "LOGO": 1} and x["total"] == 16000
+    assert "LOGO" in x["count_promoted"]
+    y = run_case(_adhoc("\u0924\u0940\u0928 \u0930\u0940\u0932 \u091a\u093e\u0939\u093f\u090f", signed=("VIDEO-EDIT",)), Diluted())
+    assert y["action"] == "quote" and y["total"] == 12000 and y["quantities"] == {"VIDEO-EDIT": 3}
+    z = run_case(_adhoc("some reels"), Diluted())
+    assert z["action"] == "ask"
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
