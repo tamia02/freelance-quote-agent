@@ -1,0 +1,7 @@
+{
+ "audio_file": "c4.ogg (synthetic Hindi speech made with a text-to-speech tool)",
+ "language": "hi",
+ "transcript": "नमस्ते, लोगो में थोड़ा बदलाव चाहिए, रंग बदलना है।",
+ "stt": "reference transcript; with SIE_API_KEY the agent transcribes c4.ogg with SIE whisper and uses that text",
+ "audio_path": "c4.ogg"
+}
