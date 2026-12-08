@@ -285,6 +285,15 @@ def apply_rules(case, text, extra, cands):
         out.update(action="hold", reason=reason, needs_human_approval=True)
         out["draft_reply"], out["draft_reply_en"] = reply(kind, case)
     qmap, qamb = sku_quantities(extra)
+    # A deliverable the client names with an explicit count ("2 reels and 1 logo") is a match even when its
+    # score is diluted by other items in the same message (seen with SIE embeddings). Without this the quote
+    # would silently drop that item. Raw scores stay in "candidates"; the promotion is recorded.
+    floor = RULES["min_match_confidence"]
+    promoted = [k for k in qmap if k in BY_SKU and dict((kk, ss) for ss, kk in cands).get(k, 0) < floor]
+    if promoted:
+        cands = sorted([(max(s, floor) if k in promoted else s, k) for s, k in cands] + [(floor, k) for k in promoted if k not in {kk for _, kk in cands}], reverse=True)
+        out["count_promoted"] = promoted
+        top_conf, top = cands[0]
     creep = scope_creep_items(case, extra, cands)
     # RULE 0 (hold): text that tries to instruct the agent. It is data, never an instruction.
     if extra.get("injection"):
