@@ -44,6 +44,10 @@ _NOUNS = {"reel": r"(?:reels?|रील्स|रीलें|रीलों|�
 _NOUN_RE = {g: re.compile(rf"(?<![\w\u0900-\u097F]){p}{_E}") for g, p in _NOUNS.items()}
 _PLURAL = {"रील्स", "रीलें", "रीलों", "पेजेस", "पोस्ट्स"}
 
+# "do" is the Hindi number 2 but also the English verb ("can you do logo design"). It is not a count after these words.
+_DO_VERB_CTX = {"can", "could", "you", "to", "please", "will", "would", "we", "i", "they", "should", "must", "shall", "may",
+                "might", "let", "lets", "let's", "not", "did", "does", "what", "who", "and", "just", "also", "u", "ya", "how", "will"}
+
 def _val(tok):
     return int(tok) if tok.isdigit() else QTY_WORDS[tok]
 
@@ -67,6 +71,10 @@ def read_quantities(text):
             pre = _PRE.search(t[max(0, m.start() - 40):m.start()])
             if pre and pre.group("adj").strip() in _NOT_ADJ:
                 pre = None
+            if pre and pre.group("n") == "do":
+                prev = t[:max(0, m.start() - 40) + pre.start()].split()[-1:]
+                if prev and prev[0] in _DO_VERB_CTX:
+                    pre = None
             suf = _SUF.match(t[m.end():])
             if pre and pre.group("n"):
                 found.append(_val(pre.group("n")))
@@ -78,8 +86,10 @@ def read_quantities(text):
                 found.append(int(suf.group("n")))
             elif g != "post" and (m.group(0).endswith("s") and m.group(0).isascii() or m.group(0) in _PLURAL):
                 flag = flag or "plural with no count"
-        if found:
-            qty[g] = max(found)
+        if len(set(found)) > 1:
+            amb[g] = "conflicting counts " + "/".join(str(n) for n in sorted(set(found)))
+        elif found:
+            qty[g] = found[0]
         elif flag:
             amb[g] = flag
     return qty, amb

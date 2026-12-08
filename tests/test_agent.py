@@ -310,6 +310,34 @@ def test_c2_addon_blocked_without_price_or_with_other_blockers():
     v = _q("Please also add some extra pages, same price as the logo", signed=("LOGO",))
     assert v["action"] == "hold" and v["addon"]["status"] == "blocked"
 
+def test_english_do_is_not_a_count():
+    from signals import read_quantities
+    for msg in ("can you do logo design for us", "please do reel edits", "what to do page for about us"):
+        assert read_quantities(msg)[0] == {}, msg
+    assert read_quantities("do reel chahiye")[0] == {"reel": 2}
+    assert read_quantities("mujhe do logo chahiye")[0] == {"logo": 2}
+    x = _q("can you do logo design for our shop? Budget 8000.")
+    assert x["action"] == "quote" and x["total"] == 8000, (x["action"], x.get("total"))
+
+def test_conflicting_counts_ask():
+    from signals import read_quantities
+    q, amb = read_quantities("3 reels or 4 reels")
+    assert q == {} and "reel" in amb
+    assert read_quantities("3 reels, and reels x 3")[0] == {"reel": 3}
+    x = _q("Need 3 reels or 4 reels", signed=("VIDEO-EDIT",))
+    assert x["action"] == "ask" and "total" not in x
+
+def test_addon_blocked_when_budget_far_below():
+    case = next(c for c in json.load(open("data/cases.json", encoding="utf-8")) if c["id"] == "C2")
+    from agentic import run_case
+    x = run_case(dict(case, text=case["text"] + " My budget is 500."), LocalEmbedder())
+    assert x["action"] == "hold" and x["addon"]["status"] == "blocked"
+    assert any("budget" in b for b in x["addon"]["blockers"])
+    assert run_case(case, LocalEmbedder())["addon"]["status"] == "ready_for_review"
+
+def test_addon_copy_not_hardcoded_c2():
+    assert "landing-page" not in open("index.html", encoding="utf-8").read()
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

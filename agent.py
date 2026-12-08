@@ -266,9 +266,12 @@ def build_scope_review(case, text, extra, cands, items, reason, blockers):
                      draft_reply=d, draft_reply_en=e, reply_language=lang, guard=g)
         if p["rush"]:
             addon["rush_surcharge"] = p["rush"]
-        if g["ok"]:
+        budget = extra.get("budget")
+        if budget is not None and budget < p["grand"] * (100 - RULES["max_discount_pct"]) / 100:
+            addon["blockers"].append(f"client budget {budget} is well below the add-on price {p['grand']}: confirm before quoting")
+        if g["ok"] and not addon["blockers"]:
             addon["status"] = "ready_for_review"
-        else:
+        elif not g["ok"]:
             addon["blockers"].append("add-on draft failed the guard: " + g.get("reason", ""))
     review["addon_status"] = addon["status"]
     return review, addon

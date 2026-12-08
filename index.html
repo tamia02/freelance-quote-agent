@@ -152,7 +152,7 @@ function addon(r){
    +'<div class="note">'+esc(OFFLINE)+'. The original decision above (HOLD, recorded draft and its SIE verdict) is unchanged.</div>'
    +'<div class="grid"><div class="box"><div class="lbl">Scope comparison</div><ul>'+agreed+extra+'</ul></div>'
    +'<div class="box"><div class="lbl">Proposed add-on</div><div class="big">'+(a.total>0?money(a.total):'No price')+'</div>'
-   +'<div class="note">= configured rate-card price for '+esc(row?row.name:'?')+' ('+esc(row?row.sku:'?')+' '+(row?row.price:'?')+'). Excludes the landing-page charge; the original agreement stays as is.</div></div></div>'
+   +'<div class="note">= configured rate-card price for '+esc(row?row.name:'?')+' ('+esc(row?row.sku:'?')+' '+(row?row.price:'?')+'). Priced for the extra work only; the original agreement stays as is.</div></div></div>'
    +(li?'<table><tr><th>Add-on item</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Total</th></tr>'+li+'</table>':'')
    +(blockers.length?'<div class="box warn"><div class="lbl">Blocked</div><ul>'+blockers.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>':'')
    +'<div class="lbl" style="margin-top:12px">Add-on draft in Hinglish, revision '+s.rev+' (not sent)</div><p class="hi" lang="hi-Latn">'+esc(d.hl)+'</p><p class="note">English gloss: '+esc(d.en)+'</p><p class="note">'+chk+'</p>'
